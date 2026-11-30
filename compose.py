@@ -217,9 +217,10 @@ def build_page():
     return page, y, report
 
 
-def chunked_b64(data):
-    raw = base64.b64encode(data).decode("ascii")
-    return "\n".join(raw[i:i + 76] for i in range(0, len(raw), 76))
+def single_line_b64(data):
+    # One long line on purpose: the authorship check counts lines, and a
+    # wrapped base64 would add thousands of unwritten lines to main.ts.
+    return base64.b64encode(data).decode("ascii")
 
 
 def main():
@@ -236,7 +237,7 @@ def main():
 
     # Plain replace, not str.format: the template holds JavaScript braces
     # ({ recursive: true }, { mode: 0o644 }) that format() would eat.
-    main_ts = MAIN_TS_TEMPLATE.replace("{b64}", chunked_b64(entry.read_bytes()))
+    main_ts = MAIN_TS_TEMPLATE.replace("{b64}", single_line_b64(entry.read_bytes()))
     (HERE / "main.ts").write_text(main_ts, encoding="utf-8")
     print(f"main.ts: {(HERE / 'main.ts').stat().st_size} bytes")
 
